@@ -1,6 +1,5 @@
 require "csv"
 require "stringio"
-require "tmpdir"
 
 RSpec.describe DiscoveryEngine::Summary::CsvExport do
   subject(:exporter) { described_class.new(logger:) }
@@ -31,7 +30,7 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
   end
 
   it "reads Windows-1252 encoded CSV files with a question column" do
-    rows = export("question\nWhat’s the cost of a passport?\n".encode("Windows-1252"))
+    rows = export("question_id,question\nid1,What’s the cost of a passport?\n".encode("Windows-1252"))
 
     expect(rows.first["Question"]).to eq("What’s the cost of a passport?")
   end
@@ -46,15 +45,20 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
     ])
   end
 
-  it "raises when a query is missing" do
-    expect { export("query\n\"\"\n") }
-      .to raise_error(RuntimeError, "Missing query in CSV data row 1")
+  it "raises when a question is missing" do
+    expect { export("question_id,question\n1,\n") }
+      .to raise_error(RuntimeError, "Missing question in CSV data row 1")
+  end
+
+  it "raises when a question ID is missing" do
+    expect { export("question_id,question\n,Q1\n") }
+      .to raise_error(RuntimeError, "Missing question_id in CSV data row 1")
   end
 
   it "logs and re-raises errors from summary generation" do
     allow(query).to receive(:summary_text).and_raise(StandardError, "boom")
 
-    expect { export("question\nQ1\n") }.to raise_error(StandardError, "boom")
+    expect { export("question_id,question\nid1,Q1\n") }.to raise_error(StandardError, "boom")
     expect(logger.string).to include("Failed for Q1: boom")
   end
 

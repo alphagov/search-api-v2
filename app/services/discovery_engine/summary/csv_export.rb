@@ -17,7 +17,8 @@ module DiscoveryEngine::Summary
           question_id = row["question_id"]
           question = row["question"]
 
-          raise "Missing query in CSV data row #{index}" if question.blank?
+          raise "Missing question_id in CSV data row #{index}" if question_id.blank?
+          raise "Missing question in CSV data row #{index}" if question.blank?
 
           logger.puts("Processing query: #{question}")
           out << summary_row(question_id, question)
