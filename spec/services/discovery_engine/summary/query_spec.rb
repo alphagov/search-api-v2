@@ -83,14 +83,22 @@ RSpec.describe DiscoveryEngine::Summary::Query do
     end
   end
 
-  describe "#chunks" do
-    it "returns an array of chunks in reference order" do
-      expect(query.chunks).to eq(["chunk one", "chunk two", "chunk three", "chunk four", "chunk five", "chunk six"])
+  describe "#citations_with_chunks" do
+    it "returns an array of chunks with their citations" do
+      result = [
+        "[1] chunk one",
+        "[1] chunk two",
+        "[2] chunk three",
+        "[2] chunk four",
+        "[3] chunk five",
+        "[3] chunk six",
+      ]
+      expect(query.citations_with_chunks).to eq(result)
     end
 
     it "returns an empty array when there is no summary" do
       allow(service).to receive(:search).and_return(double(response: empty_response))
-      expect(query.chunks).to be_empty
+      expect(query.citations_with_chunks).to be_empty
     end
   end
 

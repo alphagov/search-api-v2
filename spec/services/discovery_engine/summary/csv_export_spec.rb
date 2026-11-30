@@ -18,7 +18,7 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
     allow(DiscoveryEngine::Summary::Query).to receive(:new).and_return(query)
     allow(query).to receive_messages(
       summary_text: "A summary [1] is lots of text [2]",
-      chunks: ["First passage", "Second passage"],
+      citations_with_chunks: ["[1] First passage", "[2] Second passage"],
       citations: ["[1] https://www.gov.uk/a", "[2] https://www.gov.uk/b"],
     )
   end
@@ -35,13 +35,13 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
     expect(rows.first["Question"]).to eq("What’s the cost of a passport?")
   end
 
-  it "exports queries, summaries, chunks and citations" do
+  it "exports queries, summaries, citatations_with_chunks and citations" do
     rows = export("question_id,question\nid1,Q1\nid2,Q2\n")
 
-    expect(rows.headers).to eq(%w[Question_id Question Summary Chunks Citations])
+    expect(rows.headers).to eq(%w[Question_id Question Summary Citations_with_Chunks Citations])
     expect(rows.map(&:fields)).to eq([
-      ["id1", "Q1", "A summary [1] is lots of text [2]", "First passage\n\nSecond passage", "[1] https://www.gov.uk/a\n\n[2] https://www.gov.uk/b"],
-      ["id2", "Q2", "A summary [1] is lots of text [2]", "First passage\n\nSecond passage", "[1] https://www.gov.uk/a\n\n[2] https://www.gov.uk/b"],
+      ["id1", "Q1", "A summary [1] is lots of text [2]", "[1] First passage\n\n[2] Second passage", "[1] https://www.gov.uk/a\n\n[2] https://www.gov.uk/b"],
+      ["id2", "Q2", "A summary [1] is lots of text [2]", "[1] First passage\n\n[2] Second passage", "[1] https://www.gov.uk/a\n\n[2] https://www.gov.uk/b"],
     ])
   end
 
@@ -65,7 +65,7 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
   it "writes only headers when there are no queries" do
     rows = export("query\n")
 
-    expect(rows.headers).to eq(%w[Question_id Question Summary Chunks Citations])
+    expect(rows.headers).to eq(%w[Question_id Question Summary Citations_with_Chunks Citations])
     expect(rows).to be_empty
   end
 end

@@ -25,8 +25,19 @@ module DiscoveryEngine::Summary
       response.summary&.summary_text.to_s
     end
 
-    def chunks
-      chunk_contents.map(&:content)
+    def citations_with_chunks
+      return [] unless references
+
+      references
+        .reject { |reference| reference.uri.blank? || reference.chunk_contents.empty? }
+        .flat_map.with_index(1) do |reference, index|
+        reference.chunk_contents.filter_map do |chunk|
+          content = chunk.content
+          next if content.empty?
+
+          "[#{index}] #{content}"
+        end
+      end
     end
 
     def citations
@@ -44,10 +55,6 @@ module DiscoveryEngine::Summary
     def references
       summary_with_metadata = response.summary&.summary_with_metadata
       summary_with_metadata&.references
-    end
-
-    def chunk_contents
-      references.nil? ? [] : references.flat_map { |reference| reference&.chunk_contents }
     end
   end
 end
