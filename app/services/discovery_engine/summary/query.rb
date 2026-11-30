@@ -34,15 +34,27 @@ module DiscoveryEngine::Summary
       end
     end
 
-    def citations
-      metadata = response.summary&.summary_with_metadata
-      return [] unless metadata
+    def chunks
+      chunk_contents.map(&:content)
+    end
 
-      metadata.references.filter_map { |reference| reference.uri.presence }
+    def citations
+      return [] unless references
+
+      references.filter_map { |reference| reference.uri.presence }
     end
 
   private
 
     attr_reader :question
+
+    def references
+      summary_with_metadata = response.summary&.summary_with_metadata
+      summary_with_metadata&.references
+    end
+
+    def chunk_contents
+      references.nil? ? [] : references.flat_map { |reference| reference&.chunk_contents }
+    end
   end
 end

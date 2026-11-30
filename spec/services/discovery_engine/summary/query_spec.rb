@@ -14,10 +14,34 @@ RSpec.describe DiscoveryEngine::Summary::Query do
         summary_text: "Check if you can apply [1].",
         summary_with_metadata: {
           references: [
-            { uri: "https://www.gov.uk/first" },
+            { uri: "https://www.gov.uk/first",
+              chunk_contents: [
+                {
+                  content: "chunk one",
+                },
+                {
+                  content: "chunk two",
+                },
+              ] },
             {},
-            { uri: "https://www.gov.uk/second" },
-            { uri: "https://www.gov.uk/first" },
+            { uri: "https://www.gov.uk/second",
+              chunk_contents: [
+                {
+                  content: "chunk three",
+                },
+                {
+                  content: "chunk four",
+                },
+              ] },
+            { uri: "https://www.gov.uk/first",
+              chunk_contents: [
+                {
+                  content: "chunk five",
+                },
+                {
+                  content: "chunk six",
+                },
+              ] },
           ],
         },
       },
@@ -70,6 +94,17 @@ RSpec.describe DiscoveryEngine::Summary::Query do
     it "returns an empty array when there are no results" do
       allow(service).to receive(:search).and_return(double(response: empty_response))
       expect(query.extractive_answers).to be_empty
+    end
+  end
+
+  describe "#chunks" do
+    it "returns an array of chunks in reference order" do
+      expect(query.chunks).to eq(["chunk one", "chunk two", "chunk three", "chunk four", "chunk five", "chunk six"])
+    end
+
+    it "returns an empty array when there is no summary" do
+      allow(service).to receive(:search).and_return(double(response: empty_response))
+      expect(query.chunks).to be_empty
     end
   end
 
