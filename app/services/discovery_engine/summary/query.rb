@@ -38,7 +38,7 @@ module DiscoveryEngine::Summary
       metadata = response.summary&.summary_with_metadata
       return [] unless metadata
 
-      metadata.references.filter_map { |reference| reference.uri.presence }.uniq
+      metadata.references.filter_map { |reference| reference.uri.presence }
     end
 
   private

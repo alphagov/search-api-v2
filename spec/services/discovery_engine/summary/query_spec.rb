@@ -74,8 +74,8 @@ RSpec.describe DiscoveryEngine::Summary::Query do
   end
 
   describe "#citations" do
-    it "returns unique nonblank URLs in reference order" do
-      expect(query.citations).to eq(%w[https://www.gov.uk/first https://www.gov.uk/second])
+    it "returns nonblank URLs in reference order" do
+      expect(query.citations).to eq(%w[https://www.gov.uk/first https://www.gov.uk/second https://www.gov.uk/first])
     end
 
     it "returns an empty array when there is no summary" do
