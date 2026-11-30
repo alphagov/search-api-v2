@@ -5,9 +5,7 @@ RSpec.describe DiscoveryEngine::Summary::Query do
   let(:response) do
     Google::Cloud::DiscoveryEngine::V1::SearchResponse.new(
       results: [
-        { document: { derived_struct_data: Google::Protobuf::Struct.from_hash(
-          "extractive_answers" => [{ "content" => "Check your eligibility before applying." }],
-        ) } },
+        { document: { name: "Apply for a driving licence" } },
         { document: {} },
       ],
       summary: {
@@ -67,7 +65,6 @@ RSpec.describe DiscoveryEngine::Summary::Query do
             summary_spec: { summary_result_count: DiscoveryEngine::Summary::Query::NUMBER_OF_RESULTS,
                             include_citations: true,
                             use_semantic_chunks: true },
-            extractive_content_spec: { max_extractive_answer_count: 1 },
           },
         },
         timeout: 60,
@@ -83,17 +80,6 @@ RSpec.describe DiscoveryEngine::Summary::Query do
     it "returns an empty string when there is no summary" do
       allow(service).to receive(:search).and_return(double(response: empty_response))
       expect(query.summary_text).to eq("")
-    end
-  end
-
-  describe "#extractive_answers" do
-    it "returns extractive answer text from the results" do
-      expect(query.extractive_answers).to eq(["Check your eligibility before applying."])
-    end
-
-    it "returns an empty array when there are no results" do
-      allow(service).to receive(:search).and_return(double(response: empty_response))
-      expect(query.extractive_answers).to be_empty
     end
   end
 

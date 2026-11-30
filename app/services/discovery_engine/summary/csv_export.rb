@@ -2,7 +2,7 @@ require "csv"
 
 module DiscoveryEngine::Summary
   class CsvExport
-    HEADERS = ["Question_id", "Question", "Summary", "Extractive Answers", "Citations"].freeze
+    HEADERS = %w[Question_id Question Summary Chunks Citations].freeze
 
     def initialize(logger: $stderr)
       @logger = logger
@@ -34,7 +34,7 @@ module DiscoveryEngine::Summary
       [question_id,
        question,
        query.summary_text,
-       query.extractive_answers.join("\n\n"),
+       query.chunks.join("\n\n"),
        query.citations.join("\n\n")]
     rescue StandardError => e
       logger.puts("Failed for #{question}: #{e.message}")

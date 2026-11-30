@@ -19,7 +19,7 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
     allow(DiscoveryEngine::Summary::Query).to receive(:new).and_return(query)
     allow(query).to receive_messages(
       summary_text: "A summary [1]",
-      extractive_answers: ["First passage", "Second passage"],
+      chunks: ["First passage", "Second passage"],
       citations: %w[https://www.gov.uk/a https://www.gov.uk/b],
     )
   end
@@ -39,7 +39,7 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
   it "exports queries, summaries, extractive answers and citations" do
     rows = export("question_id,question\nid1,Q1\nid2,Q2\n")
 
-    expect(rows.headers).to eq(["Question_id", "Question", "Summary", "Extractive Answers", "Citations"])
+    expect(rows.headers).to eq(%w[Question_id Question Summary Chunks Citations])
     expect(rows.map(&:fields)).to eq([
       ["id1", "Q1", "A summary [1]", "First passage\n\nSecond passage", "https://www.gov.uk/a\n\nhttps://www.gov.uk/b"],
       ["id2", "Q2", "A summary [1]", "First passage\n\nSecond passage", "https://www.gov.uk/a\n\nhttps://www.gov.uk/b"],
@@ -61,7 +61,7 @@ RSpec.describe DiscoveryEngine::Summary::CsvExport do
   it "writes only headers when there are no queries" do
     rows = export("query\n")
 
-    expect(rows.headers).to eq(["Question_id", "Question", "Summary", "Extractive Answers", "Citations"])
+    expect(rows.headers).to eq(%w[Question_id Question Summary Chunks Citations])
     expect(rows).to be_empty
   end
 end
