@@ -9,7 +9,7 @@ RSpec.describe DiscoveryEngine::Summary::Query do
         { document: {} },
       ],
       summary: {
-        summary_text: "Check if you can apply [1].",
+        summary_text: "You can apply [1] for a driving licence in the UK [2] at the post office [3].",
         summary_with_metadata: {
           references: [
             { uri: "https://www.gov.uk/first",
@@ -74,7 +74,7 @@ RSpec.describe DiscoveryEngine::Summary::Query do
 
   describe "#summary_text" do
     it "returns the summary text" do
-      expect(query.summary_text).to eq("Check if you can apply [1].")
+      expect(query.summary_text).to eq("You can apply [1] for a driving licence in the UK [2] at the post office [3].")
     end
 
     it "returns an empty string when there is no summary" do
@@ -96,7 +96,7 @@ RSpec.describe DiscoveryEngine::Summary::Query do
 
   describe "#citations" do
     it "returns nonblank URLs in reference order" do
-      expect(query.citations).to eq(%w[https://www.gov.uk/first https://www.gov.uk/second https://www.gov.uk/first])
+      expect(query.citations).to eq(["[1] https://www.gov.uk/first", "[2] https://www.gov.uk/second", "[3] https://www.gov.uk/first"])
     end
 
     it "returns an empty array when there is no summary" do

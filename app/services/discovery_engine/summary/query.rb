@@ -32,7 +32,9 @@ module DiscoveryEngine::Summary
     def citations
       return [] unless references
 
-      references.filter_map { |reference| reference.uri.presence }
+      references
+        .reject { |reference| reference.uri.blank? }
+        .map.with_index(1) { |reference, index| "[#{index}] #{reference.uri.presence}" }
     end
 
   private
