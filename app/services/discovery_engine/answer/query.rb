@@ -13,7 +13,9 @@ module DiscoveryEngine::Answer
     end
 
     def answer_text
-      response.answer&.answer_text.to_s
+      return "" unless response.answer
+
+      add_inline_citations(response.answer&.answer_text.to_s)
     end
 
     def chunks
@@ -37,6 +39,23 @@ module DiscoveryEngine::Answer
   private
 
     attr_reader :question
+
+    def add_inline_citations(answer_text)
+      byte_text = answer_text.b # force byte encoding to safely handle UTF-8 byte offsets
+
+      # Sort citations in reverse order by end index so inserting markers doesn't shift offsets of preceding citations
+      sorted_citations = response.answer.citations.sort_by { |c| -c.end_index }
+
+      sorted_citations.each do |citation|
+        ref_indices = citation.sources.map(&:reference_id)
+        next if ref_indices.empty?
+
+        marker = " [#{ref_indices.join(', ')}]"
+        byte_text.insert(citation.end_index, marker)
+      end
+
+      byte_text.force_encoding("UTF-8")
+    end
 
     def reference_location(reference)
       return unless reference

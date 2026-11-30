@@ -7,8 +7,8 @@ RSpec.describe DiscoveryEngine::Answer::Query do
       answer: {
         answer_text: "You can stay forever.",
         citations: [
-          { sources: [{ reference_id: "0" }, { reference_id: "1" }] },
-          { sources: [{ reference_id: "0" }] },
+          { "end_index": 21, sources: [{ reference_id: "0" }, { reference_id: "1" }] },
+          { "end_index": 3, sources: [{ reference_id: "0" }] },
         ],
         references: [
           { chunk_info: { content: "A chunk", document_metadata: { uri: "https://www.gov.uk/a" } } },
@@ -37,8 +37,8 @@ RSpec.describe DiscoveryEngine::Answer::Query do
   end
 
   describe "#answer_text" do
-    it "returns the answer text" do
-      expect(query.answer_text).to eq("You can stay forever.")
+    it "returns the answer text with citations" do
+      expect(query.answer_text).to eq("You [0] can stay forever. [0, 1]")
     end
 
     it "returns an empty string when there is no answer" do
