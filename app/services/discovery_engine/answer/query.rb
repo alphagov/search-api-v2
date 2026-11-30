@@ -22,7 +22,7 @@ module DiscoveryEngine::Answer
       references = response.answer.references
       cited_ids = response.answer.citations.flat_map { |c| c.sources.map(&:reference_id) }
 
-      cited_ids.filter_map { |id| reference_chunks(references[id.to_i]) }.uniq
+      cited_ids.filter_map { |id| "[#{id}] " + reference_chunks(references[id.to_i]) }.uniq
     end
 
     def citations
@@ -31,7 +31,7 @@ module DiscoveryEngine::Answer
       references = response.answer.references
       cited_ids = response.answer.citations.flat_map { |c| c.sources.map(&:reference_id) }
 
-      cited_ids.filter_map { |id| reference_location(references[id.to_i]) }.uniq
+      cited_ids.filter_map { |id| "[#{id}] " + reference_location(references[id.to_i]) }.uniq
     end
 
   private

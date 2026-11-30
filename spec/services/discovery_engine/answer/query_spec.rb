@@ -49,7 +49,7 @@ RSpec.describe DiscoveryEngine::Answer::Query do
 
   describe "#chunks" do
     it "returns unique list of chunked content of cited references only" do
-      expect(query.chunks).to eq(["A chunk", "Chunk B"])
+      expect(query.chunks).to eq(["[0] A chunk", "[1] Chunk B"])
     end
 
     it "returns an empty array when there is no answer" do
@@ -60,7 +60,7 @@ RSpec.describe DiscoveryEngine::Answer::Query do
 
   describe "#citations" do
     it "returns unique locations of cited references only" do
-      expect(query.citations).to eq(["https://www.gov.uk/a", "B"])
+      expect(query.citations).to eq(["[0] https://www.gov.uk/a", "[1] B"])
     end
 
     it "returns an empty array when there is no answer" do
