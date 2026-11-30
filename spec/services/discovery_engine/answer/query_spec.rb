@@ -11,9 +11,9 @@ RSpec.describe DiscoveryEngine::Answer::Query do
           { sources: [{ reference_id: "0" }] },
         ],
         references: [
-          { chunk_info: { document_metadata: { uri: "https://www.gov.uk/a" } } },
-          { unstructured_document_info: { title: "B" } },
-          { chunk_info: { document_metadata: { uri: "https://www.gov.uk/uncited" } } },
+          { chunk_info: { content: "A chunk", document_metadata: { uri: "https://www.gov.uk/a" } } },
+          { unstructured_document_info: { chunk_contents: [{ content: "Chunk B" }], title: "B" } },
+          { chunk_info: { content: "Another chunk", document_metadata: { uri: "https://www.gov.uk/uncited" } } },
         ],
       },
     )
@@ -44,6 +44,17 @@ RSpec.describe DiscoveryEngine::Answer::Query do
     it "returns an empty string when there is no answer" do
       allow(service).to receive(:answer_query).and_return(Google::Cloud::DiscoveryEngine::V1::AnswerQueryResponse.new)
       expect(query.answer_text).to eq("")
+    end
+  end
+
+  describe "#chunks" do
+    it "returns unique list of chunked content of cited references only" do
+      expect(query.chunks).to eq(["A chunk", "Chunk B"])
+    end
+
+    it "returns an empty array when there is no answer" do
+      allow(service).to receive(:answer_query).and_return(Google::Cloud::DiscoveryEngine::V1::AnswerQueryResponse.new)
+      expect(query.chunks).to eq([])
     end
   end
 

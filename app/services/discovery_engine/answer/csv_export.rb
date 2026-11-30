@@ -2,7 +2,7 @@ require "csv"
 
 module DiscoveryEngine::Answer
   class CsvExport
-    HEADERS = %w[question_id question answer citations].freeze
+    HEADERS = %w[question_id question answer chunks citations].freeze
 
     def initialize(logger: $stderr)
       @logger = logger
@@ -32,7 +32,7 @@ module DiscoveryEngine::Answer
 
     def answer_row(question_id, question)
       query = Query.new(question)
-      [question_id, question, query.answer_text, query.citations.join("\n")]
+      [question_id, question, query.answer_text, query.chunks.join("\n\n"), query.citations.join("\n")]
     rescue StandardError => e
       logger.puts("Failed for #{question_id}: #{question}: #{e.message}")
       raise
