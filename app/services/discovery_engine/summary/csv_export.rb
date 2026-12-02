@@ -2,7 +2,7 @@ require "csv"
 
 module DiscoveryEngine::Summary
   class CsvExport
-    HEADERS = %w[Question_id Question Summary Citations_with_Chunks Citations].freeze
+    HEADERS = %w[Question_id Question Summary Cited_Chunks Citations_with_Chunks Citations].freeze
 
     def initialize(logger: $stderr)
       @logger = logger
@@ -35,6 +35,7 @@ module DiscoveryEngine::Summary
       [question_id,
        question,
        query.summary_text,
+       query.cited_chunks.join("\n\n"),
        query.citations_with_chunks.join("\n\n"),
        query.citations.join("\n\n")]
     rescue StandardError => e

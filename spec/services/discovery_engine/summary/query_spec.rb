@@ -9,8 +9,26 @@ RSpec.describe DiscoveryEngine::Summary::Query do
         { document: {} },
       ],
       summary: {
-        summary_text: "You can apply [1] for a driving licence in the UK [2] at the post office [3].",
+        summary_text: "You can apply [1] for a driving licence in the UK at the post office [3].",
         summary_with_metadata: {
+          citation_metadata: {
+            citations: [
+              {
+                sources: [
+                  {
+                    reference_index: 0,
+                  },
+                ],
+              },
+              {
+                sources: [
+                  {
+                    reference_index: 2,
+                  },
+                ],
+              },
+            ],
+          },
           references: [
             { uri: "https://www.gov.uk/first",
               chunk_contents: [
@@ -74,7 +92,7 @@ RSpec.describe DiscoveryEngine::Summary::Query do
 
   describe "#summary_text" do
     it "returns the summary text" do
-      expect(query.summary_text).to eq("You can apply [1] for a driving licence in the UK [2] at the post office [3].")
+      expect(query.summary_text).to eq("You can apply [1] for a driving licence in the UK at the post office [3].")
     end
 
     it "returns an empty string when there is no summary" do
@@ -110,6 +128,18 @@ RSpec.describe DiscoveryEngine::Summary::Query do
     it "returns an empty array when there is no summary" do
       allow(service).to receive(:search).and_return(double(response: empty_response))
       expect(query.citations).to be_empty
+    end
+  end
+
+  describe "#cited_chunks" do
+    it "returns only cited chunks" do
+      result = [
+        "[1] chunk one",
+        "[1] chunk two",
+        "[3] chunk five",
+        "[3] chunk six",
+      ]
+      expect(query.cited_chunks).to eq(result)
     end
   end
 end

@@ -25,17 +25,25 @@ module DiscoveryEngine::Summary
       response.summary&.summary_text.to_s
     end
 
-    def citations_with_chunks
+    def cited_chunks
+      citations_with_chunks(cited_only: true)
+    end
+
+    def citations_with_chunks(cited_only: false)
       return [] unless references
 
       references
         .reject { |reference| reference.uri.blank? || reference.chunk_contents.empty? }
-        .flat_map.with_index(1) do |reference, index|
+        .flat_map.with_index do |reference, index|
         reference.chunk_contents.filter_map do |chunk|
           content = chunk.content
+          if cited_only && !cited_reference?(index)
+            next
+          end
+
           next if content.empty?
 
-          "[#{index}] #{content}"
+          "[#{index + 1}] #{content}"
         end
       end
     end
@@ -45,7 +53,7 @@ module DiscoveryEngine::Summary
 
       references
         .reject { |reference| reference.uri.blank? }
-        .map.with_index(1) { |reference, index| "[#{index}] #{reference.uri.presence}" }
+        .map.with_index { |reference, index| "[#{index + 1}] #{reference.uri.presence}" }
     end
 
   private
@@ -55,6 +63,22 @@ module DiscoveryEngine::Summary
     def references
       summary_with_metadata = response.summary&.summary_with_metadata
       summary_with_metadata&.references
+    end
+
+    def raw_citations
+      summary_with_metadata = response.summary&.summary_with_metadata
+      citation_metadata = summary_with_metadata&.citation_metadata
+      citation_metadata&.citations
+    end
+
+    def cited_reference_indices
+      raw_citations.flat_map do |c|
+        c.sources.map(&:reference_index)
+      end
+    end
+
+    def cited_reference?(index)
+      cited_reference_indices.include?(index)
     end
   end
 end
