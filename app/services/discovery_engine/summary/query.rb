@@ -15,7 +15,6 @@ module DiscoveryEngine::Summary
             summary_spec: { summary_result_count: NUMBER_OF_RESULTS,
                             include_citations: true,
                             use_semantic_chunks: true },
-            extractive_content_spec: { max_extractive_answer_count: 1 },
           },
         },
         timeout: 60,
@@ -26,23 +25,60 @@ module DiscoveryEngine::Summary
       response.summary&.summary_text.to_s
     end
 
-    def extractive_answers
-      response.results.flat_map do |result|
-        data = result.document&.derived_struct_data&.to_h
-        answers = Array(data&.fetch("extractive_answers", nil)).filter_map { |answer| answer["content"].presence }
-        answers.map { |answer| CGI.unescapeHTML(answer) }
+    def cited_chunks
+      citations_with_chunks(cited_only: true)
+    end
+
+    def citations_with_chunks(cited_only: false)
+      return [] unless references
+
+      references
+        .reject { |reference| reference.uri.blank? || reference.chunk_contents.empty? }
+        .flat_map.with_index do |reference, index|
+        reference.chunk_contents.filter_map do |chunk|
+          content = chunk.content
+          if cited_only && !cited_reference?(index)
+            next
+          end
+
+          next if content.empty?
+
+          "[#{index + 1}] #{content}"
+        end
       end
     end
 
     def citations
-      metadata = response.summary&.summary_with_metadata
-      return [] unless metadata
+      return [] unless references
 
-      metadata.references.filter_map { |reference| reference.uri.presence }.uniq
+      references
+        .reject { |reference| reference.uri.blank? }
+        .map.with_index { |reference, index| "[#{index + 1}] #{reference.uri.presence}" }
     end
 
   private
 
     attr_reader :question
+
+    def references
+      summary_with_metadata = response.summary&.summary_with_metadata
+      summary_with_metadata&.references
+    end
+
+    def raw_citations
+      summary_with_metadata = response.summary&.summary_with_metadata
+      citation_metadata = summary_with_metadata&.citation_metadata
+      citation_metadata&.citations
+    end
+
+    def cited_reference_indices
+      raw_citations.flat_map do |c|
+        c.sources.map(&:reference_index)
+      end
+    end
+
+    def cited_reference?(index)
+      cited_reference_indices.include?(index)
+    end
   end
 end

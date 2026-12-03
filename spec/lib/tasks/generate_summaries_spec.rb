@@ -11,6 +11,7 @@ RSpec.describe "generate_summaries rake tasks" do
       task.reenable
       allow(DiscoveryEngine::Summary::CsvExport).to receive(:new).and_return(exporter)
       allow(exporter).to receive(:export)
+      allow(File).to receive(:file?).and_return(true)
     end
 
     it "exports summaries to the specified CSV file" do
@@ -37,6 +38,13 @@ RSpec.describe "generate_summaries rake tasks" do
         task.invoke
       }.to raise_error(SystemExit)
              .and output("Usage: rake generate_summaries:summaries_csv[input.csv,output.csv]\n").to_stderr
+    end
+
+    it "raises an error if the input file doesn't exist" do
+      allow(File).to receive(:file?).and_return(false)
+      expect {
+        task.invoke("input.csv")
+      }.to raise_error(StandardError, "Input file doesn't exist")
     end
   end
 

@@ -2,7 +2,7 @@ require "csv"
 
 module DiscoveryEngine::Summary
   class CsvExport
-    HEADERS = ["Question_id", "Question", "Summary", "Extractive Answers", "Citations"].freeze
+    HEADERS = %w[Question_id Question Summary Cited_Chunks Citations_with_Chunks Citations].freeze
 
     def initialize(logger: $stderr)
       @logger = logger
@@ -17,7 +17,8 @@ module DiscoveryEngine::Summary
           question_id = row["question_id"]
           question = row["question"]
 
-          raise "Missing query in CSV data row #{index}" if question.blank?
+          raise "Missing question_id in CSV data row #{index}" if question_id.blank?
+          raise "Missing question in CSV data row #{index}" if question.blank?
 
           logger.puts("Processing query: #{question}")
           out << summary_row(question_id, question)
@@ -34,7 +35,8 @@ module DiscoveryEngine::Summary
       [question_id,
        question,
        query.summary_text,
-       query.extractive_answers.join("\n\n"),
+       query.cited_chunks.join("\n\n"),
+       query.citations_with_chunks.join("\n\n"),
        query.citations.join("\n\n")]
     rescue StandardError => e
       logger.puts("Failed for #{question}: #{e.message}")

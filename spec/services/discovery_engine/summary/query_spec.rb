@@ -5,19 +5,59 @@ RSpec.describe DiscoveryEngine::Summary::Query do
   let(:response) do
     Google::Cloud::DiscoveryEngine::V1::SearchResponse.new(
       results: [
-        { document: { derived_struct_data: Google::Protobuf::Struct.from_hash(
-          "extractive_answers" => [{ "content" => "Check your eligibility before applying." }],
-        ) } },
+        { document: { name: "Apply for a driving licence" } },
         { document: {} },
       ],
       summary: {
-        summary_text: "Check if you can apply [1].",
+        summary_text: "You can apply [1] for a driving licence in the UK at the post office [3].",
         summary_with_metadata: {
+          citation_metadata: {
+            citations: [
+              {
+                sources: [
+                  {
+                    reference_index: 0,
+                  },
+                ],
+              },
+              {
+                sources: [
+                  {
+                    reference_index: 2,
+                  },
+                ],
+              },
+            ],
+          },
           references: [
-            { uri: "https://www.gov.uk/first" },
+            { uri: "https://www.gov.uk/first",
+              chunk_contents: [
+                {
+                  content: "chunk one",
+                },
+                {
+                  content: "chunk two",
+                },
+              ] },
             {},
-            { uri: "https://www.gov.uk/second" },
-            { uri: "https://www.gov.uk/first" },
+            { uri: "https://www.gov.uk/second",
+              chunk_contents: [
+                {
+                  content: "chunk three",
+                },
+                {
+                  content: "chunk four",
+                },
+              ] },
+            { uri: "https://www.gov.uk/first",
+              chunk_contents: [
+                {
+                  content: "chunk five",
+                },
+                {
+                  content: "chunk six",
+                },
+              ] },
           ],
         },
       },
@@ -43,7 +83,6 @@ RSpec.describe DiscoveryEngine::Summary::Query do
             summary_spec: { summary_result_count: DiscoveryEngine::Summary::Query::NUMBER_OF_RESULTS,
                             include_citations: true,
                             use_semantic_chunks: true },
-            extractive_content_spec: { max_extractive_answer_count: 1 },
           },
         },
         timeout: 60,
@@ -53,7 +92,7 @@ RSpec.describe DiscoveryEngine::Summary::Query do
 
   describe "#summary_text" do
     it "returns the summary text" do
-      expect(query.summary_text).to eq("Check if you can apply [1].")
+      expect(query.summary_text).to eq("You can apply [1] for a driving licence in the UK at the post office [3].")
     end
 
     it "returns an empty string when there is no summary" do
@@ -62,25 +101,45 @@ RSpec.describe DiscoveryEngine::Summary::Query do
     end
   end
 
-  describe "#extractive_answers" do
-    it "returns extractive answer text from the results" do
-      expect(query.extractive_answers).to eq(["Check your eligibility before applying."])
+  describe "#citations_with_chunks" do
+    it "returns an array of chunks with their citations" do
+      result = [
+        "[1] chunk one",
+        "[1] chunk two",
+        "[2] chunk three",
+        "[2] chunk four",
+        "[3] chunk five",
+        "[3] chunk six",
+      ]
+      expect(query.citations_with_chunks).to eq(result)
     end
 
-    it "returns an empty array when there are no results" do
+    it "returns an empty array when there is no summary" do
       allow(service).to receive(:search).and_return(double(response: empty_response))
-      expect(query.extractive_answers).to be_empty
+      expect(query.citations_with_chunks).to be_empty
     end
   end
 
   describe "#citations" do
-    it "returns unique nonblank URLs in reference order" do
-      expect(query.citations).to eq(%w[https://www.gov.uk/first https://www.gov.uk/second])
+    it "returns nonblank URLs in reference order" do
+      expect(query.citations).to eq(["[1] https://www.gov.uk/first", "[2] https://www.gov.uk/second", "[3] https://www.gov.uk/first"])
     end
 
     it "returns an empty array when there is no summary" do
       allow(service).to receive(:search).and_return(double(response: empty_response))
       expect(query.citations).to be_empty
+    end
+  end
+
+  describe "#cited_chunks" do
+    it "returns only cited chunks" do
+      result = [
+        "[1] chunk one",
+        "[1] chunk two",
+        "[3] chunk five",
+        "[3] chunk six",
+      ]
+      expect(query.cited_chunks).to eq(result)
     end
   end
 end
