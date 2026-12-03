@@ -86,7 +86,7 @@ module PublishingApi
     def public_timestamp
       return nil unless document_hash[:public_updated_at]
 
-      # rubocop:disable Rails/TimeZone (string already contains timezone info which would be lost)
+      # rubocop:disable Rails/TimeZone -- string already contains timezone info which would be lost
       Time.parse(document_hash[:public_updated_at]).to_i
       # rubocop:enable Rails/TimeZone
     end
