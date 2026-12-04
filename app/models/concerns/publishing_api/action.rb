@@ -47,7 +47,7 @@ module PublishingApi
       UNPUBLISH_DOCUMENT_TYPES.include?(document_type)
     end
 
-    # rubocop:disable Style/CaseEquality (no semantically equal alternative to compare String/Regex)
+    # rubocop:disable Style/CaseEquality -- no semantically equal alternative to compare String/Regex
     def on_ignorelist?
       return false if ignorelist_excepted_path?
 
