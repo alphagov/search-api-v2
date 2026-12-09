@@ -75,6 +75,28 @@ Note that when rake tasks are run locally, no metrics will be pushed to Promethe
 Prometheus push gateway is local to the cluster in integration, staging or production. If you need metrics
 to be pushed to Prometheus, run the task in the relevant cluster.
 
+## Scheduled datastore synchronisation
+
+The [`sync-v2-datastore` Helm chart](https://github.com/alphagov/govuk-helm-charts/tree/main/charts/sync-v2-datastore)
+performs a complete rebuild of the Discovery Engine datastore in staging and integration. It:
+
+1. Purges all documents from the datastore using Search API V2's `documents:purge_all` task.
+2. Runs Publishing API's `queue:requeue_all_the_published_things[bulk.search_api_v2_sync]`
+   task, which puts all published content onto the `search_api_v2_published_documents` queue.
+3. The `search-api-v2` document sync workers consume that queue and synchronise documents in the datastore.
+
+The schedule is weekly in both environments:
+
+| Environment | Schedule |
+| --- | --- |
+| [Staging Helm configuration](https://github.com/alphagov/govuk-helm-charts/blob/main/charts/app-config/values-staging.yaml) | Monday at 03:00 Europe/London |
+| [Integration Helm configuration](https://github.com/alphagov/govuk-helm-charts/blob/main/charts/app-config/values-integration.yaml) | Tuesday at 03:00 Europe/London |
+
+The data in the Publishing API on staging is synced from the production database overnight. The staging
+rebuild therefore runs against the previous day's Publishing API data. In integration, the Publishing API
+is synced weekly on Monday and the datastore sync runs the day after against the data refreshed on Monday.
+The datastore can consequently contain slightly old data while the rebuild is catching up.
+
 ## Design goals and `search-api-v2` vs `search-api`
 Our primary product goal was to improve the quality of search results for the majority of GOV.UK
 users.
