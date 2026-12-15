@@ -33,7 +33,7 @@ module DiscoveryEngine::UserEvents
     MINIMUM_EVENTS_THRESHOLDS = {
       "search-event" => 50_000,
       "view-item-event" => 300_000,
-      "view-item-external-link-event" => 200,
+      "view-item-external-link-event" => 150,
     }.tap { |h| h.default = 0 }.freeze
 
     def self.import_all(date)
