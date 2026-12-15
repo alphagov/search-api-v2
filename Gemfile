@@ -17,7 +17,6 @@ gem "govuk_message_queue_consumer"
 gem "grpc", "~> 1.86.0"
 gem "jsonpath"
 gem "loofah"
-gem "prometheus-client"
 gem "redis"
 gem "redlock"
 
