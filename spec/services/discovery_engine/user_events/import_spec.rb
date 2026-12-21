@@ -89,7 +89,7 @@ RSpec.describe DiscoveryEngine::UserEvents::Import do
 
     context "when an import is missing user events" do
       let(:date) { Date.new(2000, 1, 1) }
-      let(:error) { "Imported events count of 20 is lower than minimum events threshold of 50000" }
+      let(:error) { "Imported events count of 20 is lower than minimum events threshold of 40000" }
       let(:missing_user_events_response) { double("response", error?: false, results: double(joined_events_count: 20, unjoined_events_count: 0)) }
 
       before do

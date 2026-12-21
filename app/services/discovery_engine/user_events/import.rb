@@ -31,7 +31,7 @@ module DiscoveryEngine::UserEvents
     # The minimum event thresholds beneath which we deem the import to have been unsuccessful
     # We don't need to be notified if an intraday import is unsuccessful
     MINIMUM_EVENTS_THRESHOLDS = {
-      "search-event" => 50_000,
+      "search-event" => 40_000,
       "view-item-event" => 300_000,
       "view-item-external-link-event" => 150,
     }.tap { |h| h.default = 0 }.freeze
