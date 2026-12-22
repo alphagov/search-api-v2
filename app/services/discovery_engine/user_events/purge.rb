@@ -42,11 +42,17 @@ module DiscoveryEngine::UserEvents
       )
 
       logger.info("Waiting for purge_user_events operation to finish remotely")
-      operation.wait_until_done! do |response|
+      operation.wait_until_done!(retry_policy: { timeout: 2.hours.to_i }) do |response|
+        raise "Stopped waiting for purge_user_events before it completed" unless response.done?
+
         results = response.results
         raise results.message if response.error?
 
-        logger.info("Successfully purged #{results.purge_count} user events")
+        if results
+          logger.info("Successfully purged #{results.purge_count} user events")
+        else
+          logger.warn("purge_user_events completed without a result")
+        end
       end
     end
 
